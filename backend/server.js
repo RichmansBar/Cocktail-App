@@ -8,28 +8,31 @@ const port = process.env.PORT || 5000;
 app.use(cors({ origin: '*' }));
 app.use(express.json());
 
-const DATA_PATH = path.join(__dirname, 'data.json');
+// Render: Schreibbares Verzeichnis verwenden
+const DATA_DIR = process.env.DATA_DIR || '/var/tmp';
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+const DATA_PATH = path.join(DATA_DIR, 'data.json');
+
 function loadData(){
-  if(!fs.existsSync(DATA_PATH)) fs.writeFileSync(DATA_PATH, JSON.stringify({cocktails:[], events:[]}, null, 2));
-  return JSON.parse(fs.readFileSync(DATA_PATH));
+  if (!fs.existsSync(DATA_PATH)) {
+    fs.writeFileSync(DATA_PATH, JSON.stringify({cocktails:[], events:[]}, null, 2));
+  }
+  return JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'));
 }
 function saveData(data){
   fs.writeFileSync(DATA_PATH, JSON.stringify(data, null, 2));
 }
 
 // --- Cocktails ---
-app.get('/cocktails', (req,res)=>{
-  res.json(loadData().cocktails);
-});
-
+app.get('/cocktails', (req,res)=>{ res.json(loadData().cocktails); });
 app.post('/cocktails', (req,res)=>{
   const data = loadData();
   data.cocktails.push(req.body);
   saveData(data);
   res.json({ok:true});
 });
-
-// Overwrite helper (vereinfacht das Speichern kompletter Cocktail-Liste)
 app.post('/cocktails/overwrite', (req,res)=>{
   const data = loadData();
   data.cocktails = req.body;
@@ -38,18 +41,13 @@ app.post('/cocktails/overwrite', (req,res)=>{
 });
 
 // --- Events ---
-app.get('/events', (req,res)=>{
-  res.json(loadData().events);
-});
-
+app.get('/events', (req,res)=>{ res.json(loadData().events); });
 app.post('/events', (req,res)=>{
   const data = loadData();
   data.events.push(req.body);
   saveData(data);
   res.json({ok:true});
 });
-
-// Event: Cocktail hinzufügen
 app.post('/events/add-cocktail', (req,res)=>{
   const { eventName, cocktail, anzahl } = req.body;
   const data = loadData();
@@ -62,7 +60,7 @@ app.post('/events/add-cocktail', (req,res)=>{
   res.json({ok:true});
 });
 
-// --- Einkaufsliste (aggregiert) ---
+// --- Einkaufsliste ---
 app.get('/einkaufsliste', (req,res)=>{
   const data = loadData();
   const map = {};
