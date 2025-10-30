@@ -1,11 +1,55 @@
-# Cocktail App (GitHub-ready)
+# 🍸 Cocktail-App
 
-## Struktur
-- `frontend/` React-App (Vercel)
-- `backend/` Node/Express (Render)
+Eine einfache Web-App zur Verwaltung von **Cocktail-Rezepten**, **Events** und einer automatisch generierten **Einkaufsliste**.
 
-## Reihenfolge
-1) Backend auf Render deployen → URL kopieren
-2) In Vercel im Frontend `REACT_APP_API_URL` auf diese Backend-URL setzen
-3) Frontend deployen
-4) iPhone: URL öffnen → Zum Home-Bildschirm hinzufügen
+## 🚀 Projektstruktur
+```
+cocktail-app/
+├── frontend/     # React-App (Vercel Deployment)
+└── backend/      # Node.js + Express Server (Render Deployment)
+```
+
+## ⚙️ Funktionsübersicht
+✅ Cocktails anlegen & Zutaten hinzufügen  
+✅ Events anlegen & Cocktails hinzufügen  
+✅ Einkaufsliste summiert Zutatenmengen über alle Events  
+✅ Zutaten abhaken oder löschen  
+
+## 🧩 Lokaler Start
+### Backend
+```bash
+cd backend
+npm install
+npm start
+```
+### Frontend
+```bash
+cd frontend
+npm install
+npm start
+```
+Frontend: http://localhost:3000  
+Backend: http://localhost:5000
+
+## ☁️ Deployment
+
+### 🔸 Backend (Render)
+- Root Directory: backend  
+- Build Command: npm install  
+- Start Command: node server.js  
+- Node Version >= 18  
+- Environment (optional): DATA_DIR=/var/tmp
+
+### 🔸 Frontend (Vercel)
+- Root Directory: frontend  
+- Environment Variable:
+  - Name: REACT_APP_API_URL
+  - Value: https://DEIN-BACKEND.onrender.com
+
+## 📱 iPhone App
+- Safari öffnen → Vercel-URL aufrufen  
+- Teilen → Zum Home-Bildschirm hinzufügen  
+- App funktioniert wie eine native Anwendung
+
+## 📜 Lizenz
+Privatnutzung erlaubt, Anpassung möglich.

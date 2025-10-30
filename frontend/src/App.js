@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 const API = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+
 export default function App(){
   const [cocktails, setCocktails] = useState([]);
   const [events, setEvents] = useState([]);
@@ -12,7 +13,9 @@ export default function App(){
   const [newEventName, setNewEventName] = useState('');
   const [eventCocktailName, setEventCocktailName] = useState('');
   const [eventCocktailAnzahl, setEventCocktailAnzahl] = useState('');
+
   useEffect(()=>{ fetchAll(); },[]);
+
   async function fetchAll(){
     const [c,e,el] = await Promise.all([
       axios.get(`${API}/cocktails`),
@@ -21,23 +24,30 @@ export default function App(){
     ]);
     setCocktails(c.data); setEvents(e.data); setEinkaufsliste(el.data);
   }
+
   async function addCocktail(){ if(!newCocktailName.trim()) return;
     await axios.post(`${API}/cocktails`, { name: newCocktailName.trim(), zutaten: [] });
     setNewCocktailName(''); await fetchAll(); }
+
   async function addZutat(cName){ if(!newZutatName||!newZutatMenge||!newZutatEinheit) return;
     const updated = cocktails.map(x=> x.name===cName ? {...x, zutaten:[...(x.zutaten||[]), {name:newZutatName, menge:Number(newZutatMenge), einheit:newZutatEinheit}]} : x);
     await axios.post(`${API}/cocktails/overwrite`, updated);
     setNewZutatName(''); setNewZutatMenge(''); setNewZutatEinheit(''); await fetchAll(); }
+
   async function addEvent(){ if(!newEventName.trim()) return;
     await axios.post(`${API}/events`, { name: newEventName.trim(), cocktails: [] });
     setNewEventName(''); await fetchAll(); }
+
   async function addEventCocktail(eName){ if(!eventCocktailName||!eventCocktailAnzahl) return;
     await axios.post(`${API}/events/add-cocktail`, { eventName: eName, cocktail: eventCocktailName, anzahl: Number(eventCocktailAnzahl) });
     setEventCocktailName(''); setEventCocktailAnzahl(''); await fetchAll(); }
+
   function toggleErledigt(i){ const copy=[...einkaufsliste]; copy[i].erledigt=!copy[i].erledigt; setEinkaufsliste(copy); }
   function deleteItem(i){ const copy=[...einkaufsliste]; copy.splice(i,1); setEinkaufsliste(copy); }
+
   return (<div style={{maxWidth:900, margin:'20px auto', fontFamily:'system-ui, Arial'}}>
     <h1>Cocktail App</h1>
+
     <section style={{border:'1px solid #ddd', padding:16, borderRadius:12, marginBottom:16}}>
       <h2>Cocktails</h2>
       <div style={{display:'flex', gap:8, marginBottom:8}}>
@@ -53,6 +63,7 @@ export default function App(){
           <button onClick={()=>addZutat(c.name)}>Zutat hinzufügen</button>
         </div></li>))}</ul>
     </section>
+
     <section style={{border:'1px solid #ddd', padding:16, borderRadius:12, marginBottom:16}}>
       <h2>Events</h2>
       <div style={{display:'flex', gap:8, marginBottom:8}}>
@@ -71,6 +82,7 @@ export default function App(){
         <div style={{marginTop:6}}>{(ev.cocktails||[]).length ? ev.cocktails.map(ec=>`${ec.name} x ${ec.anzahl}`).join(', ') : 'Noch keine Cocktails hinzugefügt'}</div>
       </li>))}</ul>
     </section>
+
     <section style={{border:'1px solid #ddd', padding:16, borderRadius:12}}>
       <h2>Einkaufsliste</h2>
       <ul>{einkaufsliste.map((item,i)=>(<li key={i}><label style={{display:'flex', alignItems:'center', gap:8}}>
